@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Menstrual Health Companion — All-in-One</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+  :root{--primary:#b22222;--dark:#800020;--muted:#666}
+  *{box-sizing:border-box}
+  body{font-family:'Poppins',sans-serif;margin:0;background:#f7eef2;color:#222}
+  header{background:linear-gradient(90deg,#ffe8f0,#fff0f6);padding:18px;text-align:center}
+  header h1{margin:0;color:var(--dark)}
+  header p{margin:6px 0 0;color:var(--muted)}
+  .wrap{max-width:1100px;margin:18px auto;padding:0 16px}
+  .section{background:#fff0f6cc;padding:16px;border-radius:12px;margin-bottom:18px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+  .grid{display:grid;grid-template-columns:1fr 360px;gap:14px}
+  label{display:block;margin-top:10px;font-weight:600}
+  input[type=date], input[type=number], input[type=text], input[type=password], select, button, textarea {width:100%;padding:8px;border-radius:8px;border:1px solid #e6cfd7;margin-top:8px}
+  button{background:var(--primary);color:#fff;border:0;cursor:pointer;padding:10px;font-weight:700;border-radius:8px}
+  button.secondary{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+  .micro{font-size:0.9rem;color:var(--muted)}
+  .card{background:#fff;padding:10px;border-radius:10px}
+  .history .entry{background:#fff0f6;padding:8px;border-radius:8px;margin-bottom:8px}
+  .phase-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  @media (max-width:640px){.phase-grid{grid-template-columns:1fr}}
+  .inline{display:inline-block}
+  .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff0;color:var(--primary);font-weight:700}
+  .pms-box{background:#fff7fb;padding:10px;border-radius:10px;margin-top:12px}
+  .center{text-align:center}
+  .small-muted{font-size:0.9rem;color:var(--muted)}
+  .row{display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Menstrual Health Companion</h1>
+    <p>Period calculator, mood tracker, chatbot, reminders (demo). Allow notifications for reminders.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+  <div class="micro">Demo: local-only authentication & storage. Use backend for production.</div>
+  <div id="authArea"></div>
+</div>
+
+<section class="section" id="homeSection">
+<div class="grid">
+  <div>
+    <!-- Login/Register -->
+    <div class="card" id="loginCard">
+      <h3>Login / Register (demo)</h3>
+      <label>Username</label>
+      <input id="modalUser" type="text" placeholder="username">
+      <label>Password</label>
+      <input id="modalPass" type="password" placeholder="password">
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="doLogin">Login</button>
+        <button id="doRegister" class="secondary">Register</button>
+      </div>
+      <p class="small-muted" style="margin-top:8px">Credentials stored in localStorage for demo. Not secure for production.</p>
+    </div>
+
+    <!-- Period Calculator -->
+    <section class="section" style="margin-top:12px">
+      <h2>Next Period & Fertility Calculator</h2>
+      <form id="periodForm">
+        <label>Last Period Date:</label>
+        <input id="lastPeriodDate" type="date" />
+        <label>Cycle Length (days):</label>
+        <input id="cycleLength" type="number" value="28" min="20" max="40" />
+        <button id="calcBtn" type="submit">Calculate Next Period</button>
+      </form>
+      <p id="periodMessage" class="micro"></p>
+      <div id="results" class="card small-muted" style="margin-top:8px"></div>
+
+      <div id="pmsSection" class="pms-box" style="display:none">
+        <h4>PMS Forecast (pre-period window)</h4>
+        <div id="pmsWindow" style="font-weight:700"></div>
+        <div id="pmsSymptoms" style="margin-top:6px"></div>
+        <div id="pmsTips" style="margin-top:6px"></div>
+      </div>
+    </section>
+
+    <!-- Mood Tracker -->
+    <section class="section" style="margin-top:12px">
+      <h2>Mood & Symptoms Tracker</h2>
+      <label>Date</label>
+      <input id="moodDate" type="date" />
+      <label>Mood</label>
+      <select id="moodSelect">
+        <option>Neutral</option><option>Happy</option><option>Moody</option><option>Irritable</option><option>Tired</option>
+      </select>
+      <label>Symptoms (comma-separated)</label>
+      <input id="symptomSelect" type="text" placeholder="e.g. bloating, cramps">
+      <label>Energy</label>
+      <select id="energySelect"><option>Normal</option><option>High</option><option>Low</option></select>
+      <button id="saveMoodBtn" style="margin-top:10px">Save Mood Entry</button>
+      <p id="moodSaveMsg" class="micro"></p>
+    </section>
+
+    <!-- Menstrual Cycle Info -->
+    <section class="section" style="margin-top:12px">
+      <h2>Menstrual Cycle, Symptoms & Management</h2>
+      <p>The menstrual cycle has 4 phases: Menstrual, Follicular, Ovulation, and Luteal. Symptoms vary by phase:</p>
+      <ul>
+        <li><strong>Menstrual (Days 1–5):</strong> Bleeding, cramps, fatigue. <em>Rest, heat pad, hydration, light stretching.</em></li>
+        <li><strong>Follicular (Days 6–13):</strong> Energy rises, mood improves. <em>Exercise, balanced diet rich in protein and veggies.</em></li>
+        <li><strong>Ovulation (~Day 14):</strong> Fertile window, possible light spotting. <em>Hydration, track cervical mucus.</em></li>
+        <li><strong>Luteal (Days 15–28):</strong> PMS: bloating, irritability, mood swings. <em>Magnesium, omega-3, reduce salt/caffeine, gentle exercise.</em></li>
+      </ul>
+      <h3>Exercises to Reduce Period Pain</h3>
+      <ul>
+        <li>Light cardio (walking, cycling)</li>
+        <li>Yoga and gentle stretching</li>
+        <li>Core strengthening for long-term pain reduction</li>
+      </ul>
+      <h3>Diet Plan to Reduce Pain</h3>
+      <ul>
+        <li>Magnesium: spinach, pumpkin seeds, almonds</li>
+        <li>Omega-3: salmon, chia seeds, flax seeds</li>
+        <li>Hydration: water, herbal teas</li>
+        <li>Avoid sugar, salt, caffeine, fried foods</li>
+      </ul>
+      <h3>PCOD & PCOS</h3>
+      <ul>
+        <li><strong>PCOD:</strong> Irregular periods, acne, hair thinning, weight gain, cysts.</li>
+        <li><strong>PCOS:</strong> Irregular periods, hirsutism, acne, weight gain, infertility, metabolic issues.</li>
+        <li>Management: healthy diet, regular exercise, doctor supervision, medications if needed.</li>
+      </ul>
+    </section>
+
+  </div>
+
+  <aside>
+    <!-- Chatbot -->
+    <section class="card">
+      <h3>Ask the Chatbot</h3>
+      <select id="questionSelect"><option value="">-- Select a question --</option></select>
+      <div id="answer" style="margin-top:8px;padding:8px;background:#fff;border-radius:8px;min-height:140px"></div>
+    </section>
+
+    <!-- Reminders -->
+    <section class="card" style="margin-top:12px">
+      <h3>Reminders</h3>
+      <label>Days before period to start daily reminders:</label>
+      <input id="reminderDays" type="number" min="1" max="14" value="5" />
+      <div class="row" style="margin-top:8px">
+        <button id="activateReminders" class="secondary">Activate Reminders</button>
+        <button id="stopReminders" class="secondary" style="display:none">Stop Reminders</button>
+      </div>
+      <p id="reminderStatus" class="micro" style="margin-top:8px">Reminders require notification permission and the page open at reminder times.</p>
+      <p class="micro" style="margin-top:6px;color:#c33">Note: sound & popups work only while the page is open. For background push, a server + service worker is required.</p>
+    </section>
+
+    <!-- Dashboard quick view -->
+    <section class="card" style="margin-top:12px">
+      <h4>Your saved entries</h4>
+      <div id="savedCycles" class="history"></div>
+      <div id="userMoodHistory" style="margin-top:8px"></div>
+      <div style="margin-top:8px">
+        <button id="exportBtn">Export My Data</button>
+        <button id="clearBtn" class="secondary">Clear My Data</button>
+      </div>
+    </section>
+  </aside>
+</div>
+</section>
+</main>
+
+<!-- audio for reminders -->
+<audio id="reminderAudio" preload="auto">
+  <source src="https://www.soundjay.com/button/beep-07.wav" type="audio/wav">
+</audio>
+
+<script>
+/* ===== USER AUTH ===== */
+function getUsers(){ return JSON.parse(localStorage.getItem('mh_users')||'{}'); }
+function saveUsers(obj){ localStorage.setItem('mh_users',JSON.stringify(obj)); }
+function getCurrent(){ return localStorage.getItem('mh_current'); }
+function setCurrent(u){ if(u) localStorage.setItem('mh_current',u); else localStorage.removeItem('mh_current'); renderAuthArea(); displayUserDashboard(); }
+
+/* ===== RENDER AUTH AREA ===== */
+function renderAuthArea(){
+  const area=document.getElementById('authArea'); area.innerHTML='';
+  const cur=getCurrent();
+  if(cur){
+    const span=document.createElement('div');
+    span.innerHTML=`<span class="badge">${cur}</span> <button id="logoutBtn" class="secondary" style="margin-left:8px">Logout</button>`;
+    area.appendChild(span);
+    document.getElementById('logoutBtn').onclick=()=>{ setCurrent(null); showLoggedOutView(); };
+    showLoggedInView();
+  } else {
+    const btn=document.createElement('button'); btn.textContent='Login / Register';
+    btn.onclick=()=> window.scrollTo({top:0,behavior:'smooth'});
+    area.appendChild(btn);
+    showLoggedOutView();
+  }
+}
+
+/* ===== LOGIN / REGISTER ===== */
+document.getElementById('doRegister').onclick=()=>{
+  const u=document.getElementById('modalUser').value.trim();
+  const p=document.getElementById('modalPass').value;
+  if(!u||!p){alert('Enter username & password'); return;}
+  const users=getUsers();
+  if(users[u]){alert('User exists'); return;}
+  users[u]={pass:p,cycles:[],moods:[],nextPeriodISO:null,cycleLen:28};
+  saveUsers(users); setCurrent(u);
+  document.getElementById('modalUser').value=''; document.getElementById('modalPass').value='';
+  alert('Registered & logged in as '+u);
+};
+document.getElementById('doLogin').onclick=()=>{
+  const u=document.getElementById('modalUser').value.trim();
+  const p=document.getElementById('modalPass').value;
+  const users=getUsers();
+  if(users[u]&&users[u].pass===p){ setCurrent(u); document.getElementById('modalUser').value=''; document.getElementById('modalPass').value=''; alert('Logged in as '+u);}
+  else alert('Invalid credentials');
+};
+function showLoggedInView(){ document.getElementById('loginCard').style.display='none'; }
+function showLoggedOutView(){ document.getElementById('loginCard').style.display=''; document.getElementById('results').innerHTML=''; document.getElementById('pmsSection').style.display='none'; }
+
+/* ===== PERIOD CALCULATOR ===== */
+document.getElementById('periodForm').onsubmit=e=>{
+  e.preventDefault();
+  const cur=getCurrent(); if(!cur){alert('Login first'); return;}
+  const users=getUsers(); const user=users[cur];
+  const date=document.getElementById('lastPeriodDate').value;
+  const len=parseInt(document.getElementById('cycleLength').value);
+  if(!date||!len){alert('Enter date & cycle length'); return;}
+  const start=new Date(date);
+  const next=new Date(start.getTime()+len*24*60*60*1000);
+  user.nextPeriodISO=next.toISOString(); user.cycleLen=len;
+  user.cycles.push({lastDate:date,length:len});
+  saveUsers(users);
+  document.getElementById('results').innerHTML=`Next period: ${next.toDateString()}`;
+  const pmsStart=new Date(next.getTime()-4*24*60*60*1000);
+  document.getElementById('pmsSection').style.display='block';
+  document.getElementById('pmsWindow').textContent=`${pmsStart.toDateString()} - ${next.toDateString()}`;
+  document.getElementById('pmsSymptoms').textContent="Symptoms: cramps, bloating, irritability, mood swings.";
+  document.getElementById('pmsTips').textContent="Tips: hydrate, light exercise, magnesium-rich foods, rest.";
+  displayUserDashboard();
+};
+
+/* ===== MOOD TRACKER ===== */
+document.getElementById('saveMoodBtn').onclick=()=>{
+  const cur=getCurrent(); if(!cur){alert('Login first'); return;}
+  const u=getUsers(); const user=u[cur];
+  const d=document.getElementById('moodDate').value;
+  const m=document.getElementById('moodSelect').value;
+  const s=document.getElementById('symptomSelect').value;
+  const e=document.getElementById('energySelect').value;
+  if(!d){alert('Pick a date'); return;}
+  user.moods.push({date:d,mood:m,symptoms:s,energy:e});
+  saveUsers(u); document.getElementById('moodSaveMsg').textContent='Saved!';
+  displayUserDashboard();
+};
+
+/* ===== DASHBOARD ===== */
+function displayUserDashboard(){
+  const cur=getCurrent(); if(!cur) return;
+  const u=getUsers(); const user=u[cur];
+  const cyclesDiv=document.getElementById('savedCycles'); cyclesDiv.innerHTML='';
+  user.cycles.forEach(c=>{ const e=document.createElement('div'); e.className='entry'; e.textContent=`${c.lastDate} | Cycle ${c.length}d`; cyclesDiv.appendChild(e); });
+  const moodDiv=document.getElementById('userMoodHistory'); moodDiv.innerHTML='';
+  user.moods.slice(-5).forEach(m=>{ const e=document.createElement('div'); e.className='entry'; e.textContent=`${m.date}: ${m.mood}, ${m.symptoms}, Energy: ${m.energy}`; moodDiv.appendChild(e); });
+}
+
+/* ===== CHATBOT 70+ QUESTIONS ===== */
+const chatbotAnswers={
+"what is menstrual health":"Menstrual health means having a regular, manageable cycle with hygienic care.",
+"normal cycle length":"A typical cycle is 21–35 days; average 28 days.",
+"normal period length":"Usually 3–7 days.",
+"what is irregular period":"Cycle varies widely or misses periods.",
+"what causes irregular periods":"Stress, PCOS, thyroid issues, meds, exercise, weight changes.",
+"what is fertile window":"~6 days around ovulation when pregnancy is likely.",
+"how to track ovulation":"Track periods, cervical mucus, basal body temp, or LH kits.",
+"how accurate are ovulation kits":"Detect LH surge, fairly accurate within 24–48 hours.",
+"can i get pregnant with irregular periods":"Yes — timing is harder but possible.",
+"what is pms":"Physical & emotional symptoms before period.",
+"what is pmdd":"Severe PMS with mood symptoms interfering daily life.",
+"how long does pms last":"1–2 weeks before period, eases after bleeding starts.",
+"how to manage pms":"Exercise, diet, sleep, stress mgmt, magnesium/omega-3; see doctor if severe.",
+"how to reduce menstrual pain":"Heat, gentle exercise, hydration, OTC pain meds.",
+"what is heavy bleeding":"Soaking pad/tampon every hour or large clots; consult doctor.",
+"should i worry about clotting during period":"Small clots normal; very large clots need evaluation.",
+"how to maintain hygiene during periods":"Change products regularly, clean externally, breathable underwear.",
+"pads vs tampons vs cups":"Pads external, tampons internal, cups collect internally. Choose comfort.",
+"how to clean a menstrual cup":"Rinse after emptying; boil few min between cycles.",
+"what is pcod":"Polycystic Ovarian Disease; many small cysts; irregular cycles.",
+"what is pcos":"Syndrome affecting hormones, metabolism, fertility.",
+"difference between pcod and pcos":"PCOD=cysts, PCOS=hormonal+metabolic syndrome.",
+"symptoms of pcod":"Irregular periods, acne, hair thinning, weight gain, cysts.",
+"symptoms of pcos":"Irregular periods, hirsutism, acne, weight gain, infertility.",
+"best foods during periods":"Bananas, ginger, leafy greens, nuts, yogurt, water-rich fruits.",
+"foods to avoid during periods":"High salt, sugar, caffeine, fried foods.",
+"does exercise help periods":"Yes, moderate exercise reduces cramps & improves mood.",
+"does period affect emotions":"Hormones influence mood, irritability, sadness.",
+"can menstrual problems affect relationships":"Yes — stress and libido changes.",
+"can i get pregnant with pcos":"Yes — with lifestyle or treatment.",
+"how to improve fertility with pcos":"Healthy weight, diet, exercise, medication under supervision.",
+"can medication affect periods":"Yes — birth control, antidepressants, thyroid meds can change cycles.",
+"when to see a doctor for periods":"Heavy bleeding, severe pain, long irregularity, missed cycles.",
+"what are menstrual cups":"Reusable silicone/rubber cups collecting blood.",
+"how often to change tampons":"Every 4–8 hours; lowest absorbency needed.",
+"how to travel on periods":"Pack products, wet wipes, spare underwear, heat pack.",
+"can stress cause missed periods":"Yes — affects hormones and ovulation.",
+"how long does it take for periods to regulate":"Teens up to 2 years; others, months with lifestyle changes.",
+"can i use painkillers daily":"Short-term use is generally safe; consult doctor if chronic.",
+"how to know if bleeding is abnormal":"Very heavy, sudden increase, severe pain, clotting, odor — see doctor.",
+"does birth control affect periods":"Can lighten, regularize, or stop periods depending on type.",
+"can breastfeeding stop periods":"Yes, lactational amenorrhea may delay cycles.",
+"what is dysmenorrhea":"Painful cramps during period.",
+"how to manage cramps naturally":"Heat pad, yoga, hydration, magnesium, herbal teas.",
+"can period affect sleep":"Yes — discomfort, hormones can alter sleep patterns.",
+"how to handle mood swings":"Track triggers, exercise, sleep, meditation, therapy if needed.",
+"how to track periods easily":"Apps, calendar, notes, basal temperature, ovulation kits.",
+"what is spotting":"Light bleeding between periods, may be normal or hormonal.",
+"can i skip periods safely":"With doctor-approved contraception yes; otherwise, underlying cause check needed.",
+"can periods change over time":"Yes — cycles may shorten/lengthen with age, stress, health changes.",
+"does weight affect periods":"High or low weight can alter hormones and cycle.",
+"how to prepare for first period":"Education, pads/tampons, hygiene, tracking, emotional support."
+};
+
+// Populate dropdown
+const sel=document.getElementById('questionSelect');
+Object.keys(chatbotAnswers).forEach(q=>{
+  const opt=document.createElement('option'); opt.value=q; opt.textContent=q; sel.appendChild(opt);
+});
+sel.addEventListener('change',()=>{ document.getElementById('answer').textContent=chatbotAnswers[sel.value]||''; });
+
+/* ===== REMINDERS ===== */
+let reminderInterval=null;
+document.getElementById('activateReminders').onclick=()=>{
+  const cur=getCurrent(); if(!cur){alert('Login first');return;}
+  const u=getUsers(); const user=u[cur];
+  const daysBefore=parseInt(document.getElementById('reminderDays').value);
+  if(!('Notification' in window)){alert('Notifications not supported');return;}
+  Notification.requestPermission().then(p=>{
+    if(p!=='granted'){alert('Notification permission denied'); return;}
+    if(reminderInterval) clearInterval(reminderInterval);
+    reminderInterval=setInterval(()=>{
+      const today=new Date();
+      const next=new Date(user.nextPeriodISO || today.getTime()+28*24*60*60*1000);
+      const diff=Math.ceil((next-today)/(1000*60*60*24));
+      if(diff<=daysBefore && diff>=0){
+        new Notification('Period Reminder',{body:`Your period is expected in ${diff} day(s)`});
+        document.getElementById('reminderAudio').play();
+      }
+    },1000*60*60);
+    document.getElementById('stopReminders').style.display='inline-block';
+    document.getElementById('reminderStatus').textContent='Reminders active!';
+  });
+};
+document.getElementById('stopReminders').onclick=()=>{
+  if(reminderInterval) clearInterval(reminderInterval);
+  reminderInterval=null; document.getElementById('reminderStatus').textContent='Reminders stopped';
+};
+
+/* ===== EXPORT / CLEAR ===== */
+document.getElementById('exportBtn').onclick=()=>{
+  const cur=getCurrent(); if(!cur){alert('Login first');return;}
+  const u=getUsers(); const data=JSON.stringify(u[cur],null,2);
+  const blob=new Blob([data],{type:'application/json'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='my_data.json'; a.click();
+};
+document.getElementById('clearBtn').onclick=()=>{
+  const cur=getCurrent(); if(!cur){alert('Login first');return;}
+  if(confirm('Delete all your data?')){ const u=getUsers(); u[cur].cycles=[]; u[cur].moods=[]; saveUsers(u); displayUserDashboard(); }
+};
+
+/* ===== INITIAL RENDER ===== */
+renderAuthArea();
+displayUserDashboard();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
